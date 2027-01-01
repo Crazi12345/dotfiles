@@ -193,8 +193,8 @@ else
     config.default_prog = { "powershell.exe", "-NoLogo" }
     config.launch_menu = {
       { label = "PowerShell", args = { "powershell.exe", "-NoLogo" } },
-      { label = "Git Bash", args = { "C:\\Program Files\\Git\\bin\\bash.exe", "-l" } },
-      { label = "WSL", args = { "wsl.exe" } },
+      { label = "Git Bash", args = { "C:\\Program Files\\Git\\bin\\bash.exe", "-i", "-l" } },
+      { label = "WSL", args = { "cmd.exe", "/c", "wsl.exe || (echo. & echo WSL is not installed yet. Run: wsl --install & pause)" } },
       { label = "Command Prompt", args = { "cmd.exe" } },
     }
   end
@@ -436,11 +436,43 @@ else
     { key = "[", mods = "LEADER", action = act.ActivateCopyMode },
     { key = "r", mods = "LEADER", action = act.ReloadConfiguration },
 
-    -- Shell switcher: fuzzy picker (<leader>s) & direct new-tab shortcuts
-    { key = "s", mods = "LEADER", action = act.ShowLauncherArgs({ flags = "FUZZY|LAUNCH_MENU_ITEMS" }) },
-    { key = "P", mods = "LEADER|SHIFT", action = act.SpawnCommandInNewTab({ label = "PowerShell", args = { "powershell.exe", "-NoLogo" } }) },
-    { key = "G", mods = "LEADER|SHIFT", action = act.SpawnCommandInNewTab({ label = "Git Bash", args = { "C:\\Program Files\\Git\\bin\\bash.exe", "-l" } }) },
-    { key = "W", mods = "LEADER|SHIFT", action = act.SpawnCommandInNewTab({ label = "WSL", args = { "wsl.exe" } }) },
+    -- Shell switcher: fuzzy picker (<leader>s / Ctrl+Shift+L) & no-Shift direct tabs
+    {
+      key = "s",
+      mods = "LEADER",
+      action = wezterm.action_callback(function(window, pane)
+        local shells = {
+          { id = "pwsh", label = "󰨊  PowerShell" },
+          { id = "gitbash", label = "  Git Bash" },
+          { id = "wsl", label = "  WSL" },
+          { id = "cmd", label = "  Command Prompt" },
+        }
+        local cmds = {
+          pwsh = { args = { "powershell.exe", "-NoLogo" } },
+          gitbash = { args = { "C:\\Program Files\\Git\\bin\\bash.exe", "-i", "-l" } },
+          wsl = { args = { "cmd.exe", "/c", "wsl.exe || (echo. & echo WSL is not installed yet. Run: wsl --install & pause)" } },
+          cmd = { args = { "cmd.exe" } },
+        }
+        window:perform_action(
+          act.InputSelector({
+            title = "Switch Shell (Opens New Tab)",
+            choices = shells,
+            fuzzy = true,
+            fuzzy_description = "Shell > ",
+            action = wezterm.action_callback(function(inner_win, inner_pane, id, _)
+              if id and cmds[id] then
+                inner_win:perform_action(act.SpawnCommandInNewTab(cmds[id]), inner_pane)
+              end
+            end),
+          }),
+          pane
+        )
+      end),
+    },
+    { key = "g", mods = "LEADER", action = act.SpawnCommandInNewTab({ args = { "C:\\Program Files\\Git\\bin\\bash.exe", "-i", "-l" } }) },
+    { key = "u", mods = "LEADER", action = act.SpawnCommandInNewTab({ args = { "cmd.exe", "/c", "wsl.exe || (echo. & echo WSL is not installed yet. Run: wsl --install & pause)" } }) },
+    { key = "t", mods = "LEADER", action = act.SpawnCommandInNewTab({ args = { "powershell.exe", "-NoLogo" } }) },
+    { key = "l", mods = "CTRL|SHIFT", action = act.ShowLauncherArgs({ flags = "FUZZY|LAUNCH_MENU_ITEMS" }) },
   }
 
   -- 1-based tab switching (<leader>1 .. <leader>9, matching tmux base-index 1)
