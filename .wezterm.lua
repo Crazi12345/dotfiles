@@ -15,6 +15,9 @@ config.font = wezterm.font_with_fallback({
 })
 config.font_size = 11
 config.color_scheme = "Catppuccin Mocha"
+config.window_background_opacity = 0.92
+-- Optional on Windows 11: uncomment for frosted acrylic blur behind the opacity
+-- if is_windows then config.win32_system_backdrop = "Acrylic" end
 
 -- Clean borderless resize (matches your i3 setup).
 -- On Windows, swap to "INTEGRATED_BUTTONS|RESIZE" if you want a draggable bar.
@@ -35,6 +38,7 @@ else
 
   config.launch_menu = {
     { label = "PowerShell", args = { "powershell.exe", "-NoLogo" } },
+    { label = "Git Bash", args = { "C:\\Program Files\\Git\\bin\\bash.exe", "-l" } },
     { label = "WSL", args = { "wsl.exe" } },
     { label = "Command Prompt", args = { "cmd.exe" } },
   }
@@ -78,8 +82,12 @@ else
     { key = "[", mods = "LEADER", action = act.ActivateCopyMode },
     { key = "r", mods = "LEADER", action = act.ReloadConfiguration },
 
-    -- Shell launcher menu (PowerShell / WSL / CMD)
+    -- Shell switcher: fuzzy picker (<leader>s / <leader>f) & direct new-tab shortcuts
+    { key = "s", mods = "LEADER", action = act.ShowLauncherArgs({ flags = "FUZZY|LAUNCH_MENU_ITEMS" }) },
     { key = "f", mods = "LEADER", action = act.ShowLauncherArgs({ flags = "FUZZY|LAUNCH_MENU_ITEMS|WORKSPACES" }) },
+    { key = "P", mods = "LEADER|SHIFT", action = act.SpawnCommandInNewTab({ label = "PowerShell", args = { "powershell.exe", "-NoLogo" } }) },
+    { key = "G", mods = "LEADER|SHIFT", action = act.SpawnCommandInNewTab({ label = "Git Bash", args = { "C:\\Program Files\\Git\\bin\\bash.exe", "-l" } }) },
+    { key = "W", mods = "LEADER|SHIFT", action = act.SpawnCommandInNewTab({ label = "WSL", args = { "wsl.exe" } }) },
   }
 
   -- 1-based tab switching (<leader>1 .. <leader>9, matching tmux base-index 1)
