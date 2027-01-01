@@ -1,0 +1,238 @@
+" ==============================================================================
+" .ideavimrc — Ported from Neovim (atlas) for IntelliJ IDEA + Java on Windows
+" Location: %USERPROFILE%\.ideavimrc (C:\Users\patri\.ideavimrc)
+" Reload in IntelliJ: <leader><leader>
+" ==============================================================================
+
+let mapleader = " "
+
+" ------------------------------------------------------------------------------
+" Core Options (from lua/atlas/set.lua)
+" ------------------------------------------------------------------------------
+set number
+set relativenumber
+set nohlsearch
+set incsearch
+set scrolloff=8
+
+" IdeaVim-native quality of life
+set ideajoin                " Smart J joining for Java strings, comments, statements
+set ideamarks               " Sync Vim marks with IntelliJ bookmarks
+set idearefactormode=keep   " Stay in current Vim mode during inline refactoring
+
+" Note: Clipboard is intentionally NOT set to unnamedplus so your explicit
+" <leader>y / <leader>Y / <leader>p / <leader>d register workflow stays intact.
+" Note: Tab width (4 spaces), soft-wrap off, and hard-wrap guide (100 cols) are
+" configured in IntelliJ: Settings -> Editor -> Code Style -> Java / General.
+
+" ------------------------------------------------------------------------------
+" IdeaVim Built-in Extensions (matching your Neovim plugins)
+" ------------------------------------------------------------------------------
+set surround                " tpope/vim-surround (ys, cs, ds, S)
+set commentary              " Neovim built-in commenting (gcc, gc<motion>)
+set highlightedyank         " TextYankPost highlight autocmd
+let g:highlightedyank_highlight_duration = "40"
+set NERDTree                " Vim-style Project tree navigation (closest to oil.nvim)
+set matchit                 " Enhanced % matching for Java blocks and XML/HTML tags
+set functiontextobj         " Treesitter-like if / af function text objects (IdeaVim 2.16+)
+
+" Optional: uncomment after installing the "Which-Key" plugin from JetBrains Marketplace
+" set which-key
+" set notimeout
+
+" ------------------------------------------------------------------------------
+" Windows / IntelliJ Shortcut Conflict Handlers
+" Prevents Windows IntelliJ defaults from hijacking your Vim/Neovim Ctrl & F keys
+" ------------------------------------------------------------------------------
+sethandler <C-d> n-v:vim i:ide
+sethandler <C-u> n-v:vim i:ide
+sethandler <C-f> n-v:vim i:ide
+sethandler <C-b> n-v:vim i:ide
+sethandler <C-p> n:vim i:ide
+sethandler <C-e> n:vim i:ide
+sethandler <C-k> n:vim i:ide
+sethandler <C-j> n:vim i:ide
+sethandler <C-q> n:vim i:ide
+sethandler <C-w> n:vim i:ide
+sethandler <C-h> n:ide i:vim
+sethandler <C-o> n:vim i:ide
+sethandler <C-i> n:vim i:ide
+sethandler <C-r> n:vim i:ide
+sethandler <C-v> n:vim i:ide
+sethandler <C-c> n-v:vim i:ide
+sethandler <C-a> n-v:vim i:ide
+sethandler <C-x> n-v:vim i:ide
+sethandler <C-Space> a:ide
+
+sethandler <F1> n:vim
+sethandler <F2> n:vim
+sethandler <F3> n:vim
+sethandler <F4> n:vim
+sethandler <F5> n:vim
+
+" ------------------------------------------------------------------------------
+" Core Editing & Motion (from lua/atlas/remap.lua)
+" Note: Visual maps use xnoremap/xmap (Visual only, not Select mode) so they
+" don't break IntelliJ Java Live Templates (sout, fori, psvm, etc.).
+" ------------------------------------------------------------------------------
+inoremap kj <Esc>
+
+" Move selected lines up/down and re-indent
+xnoremap J :m '>+1<CR>gv=gv
+xnoremap K :m '<-2<CR>gv=gv
+
+" Keep cursor centered / in place
+nnoremap J mzJ`z
+nnoremap <C-d> <C-d>zz
+nnoremap <C-u> <C-u>zz
+nnoremap n nzzzv
+nnoremap N Nzzzv
+
+" Register-preserving paste, system clipboard yank, black-hole delete
+xnoremap <leader>p "_dP
+nnoremap <leader>y "+y
+xnoremap <leader>y "+y
+nnoremap <leader>Y "+Y
+nnoremap <leader>d "_d
+xnoremap <leader>d "_d
+
+" Disable Ex mode
+nnoremap Q <nop>
+
+" Search & replace word under cursor across file
+nnoremap <leader>s :%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>
+
+" Format code (LSP format -> IntelliJ ReformatCode)
+nmap <leader>f <Action>(ReformatCode)
+
+" Reload .ideavimrc (replaces :so)
+nmap <leader><leader> <Action>(IdeaVim.ReloadVimRc.reload)
+
+" IDE-aware jump list (works cleanly across Java files)
+nmap <C-o> <Action>(Back)
+nmap <C-i> <Action>(Forward)
+
+" Quickfix / Find Usages / Build occurrences (<C-k>/<C-j>) & Errors (<leader>k/<leader>j)
+nmap <C-k> <Action>(NextOccurence)
+nmap <C-j> <Action>(PreviousOccurence)
+nmap <leader>k <Action>(GotoNextError)
+nmap <leader>j <Action>(GotoPreviousError)
+
+" Javadoc stub (Java equivalent of your C# <leader>css /// <summary> snippet)
+nnoremap <leader>css O/**<CR>
+
+" ------------------------------------------------------------------------------
+" File Explorer (oil.nvim -> NERDTree / Project View)
+" ------------------------------------------------------------------------------
+nmap <leader>pv :NERDTreeFind<CR>
+nmap <leader>pe :NERDTreeToggle<CR>
+
+" ------------------------------------------------------------------------------
+" LSP, Diagnostics & Java Refactoring (from lua/atlas/init.lua LspAttach)
+" ------------------------------------------------------------------------------
+nmap gd <Action>(GotoDeclaration)
+nmap K <Action>(ShowHoverInfo)
+nmap <leader>vws <Action>(GotoSymbol)
+nmap <leader>vd <Action>(ShowErrorDescription)
+nmap <leader>vca <Action>(ShowIntentionActions)
+nmap <leader>vrr <Action>(FindUsages)
+" Tip: swap FindUsages for ShowUsages above if you prefer a floating popup list
+nmap <leader>vrn <Action>(RenameElement)
+imap <C-h> <Action>(ParameterInfo)
+
+" Preserved exact order from your init.lua ([d = next, ]d = prev)
+nmap [d <Action>(GotoNextError)
+nmap ]d <Action>(GotoPreviousError)
+
+" Handy Java / IntelliJ extras
+nmap gi <Action>(GotoImplementation)
+nmap gt <Action>(GotoTypeDeclaration)
+nmap gS <Action>(GotoSuperMethod)
+nmap <leader>oi <Action>(OptimizeImports)
+nmap <leader>cg <Action>(Generate)
+nmap <leader>cr <Action>(Refactorings.QuickListPopupAction)
+
+" ------------------------------------------------------------------------------
+" Telescope Equivalents (from lua/atlas/lazy/telescope.lua)
+" ------------------------------------------------------------------------------
+nmap <leader>pf <Action>(GotoFile)
+nmap <C-p> <Action>(GotoFile)
+nmap <leader>pc <Action>(GotoClass)
+nmap <leader>pF <Action>(FileStructurePopup)
+nmap <leader>pm <Action>(FileStructurePopup)
+nmap <leader>ps <Action>(FindInPath)
+nmap <leader>pS <Action>(FindInPath)
+nmap <leader>pws viw<Action>(FindInPath)
+nmap <leader>pWs viW<Action>(FindInPath)
+nmap <leader>DD <Action>(ActivateProblemsViewToolWindow)
+nmap <leader>gc <Action>(Vcs.Show.Log)
+nmap <leader>gb <Action>(Git.Branches)
+nmap <leader>gs <Action>(ActivateCommitToolWindow)
+nmap <leader>ch <Action>(QuickChangeScheme)
+nmap <leader>vh <Action>(GotoAction)
+
+" ------------------------------------------------------------------------------
+" Harpoon Workflow (from lua/atlas/lazy/harpoon.lua)
+" Active default: Built-in IntelliJ Bookmarks + Tabs (works with zero plugins).
+" Tip: Install "HarpoonIJ" from JetBrains Marketplace, comment out the built-in
+" lines below, and uncomment the HarpoonIJ block for an exact Harpoon 2 clone.
+" ------------------------------------------------------------------------------
+nmap <leader>a <Action>(ToggleBookmarkWithMnemonic)
+nmap <C-e> <Action>(ShowBookmarks)
+nmap <leader>1 <Action>(GotoBookmark1)
+nmap <leader>2 <Action>(GotoBookmark2)
+nmap <leader>3 <Action>(GotoBookmark3)
+nmap <leader>4 <Action>(GotoBookmark4)
+nmap <leader>5 <Action>(GotoBookmark5)
+nmap <C-q> <Action>(PreviousTab)
+nmap <C-w> <Action>(NextTab)
+
+" --- HarpoonIJ drop-in replacement (uncomment after installing HarpoonIJ) ---
+" nmap <leader>a <Action>(AddToHarpoon)
+" nmap <C-e> <Action>(ShowHarpoon)
+" nmap <leader>1 <Action>(GotoHarpoon1)
+" nmap <leader>2 <Action>(GotoHarpoon2)
+" nmap <leader>3 <Action>(GotoHarpoon3)
+" nmap <leader>4 <Action>(GotoHarpoon4)
+" nmap <leader>5 <Action>(GotoHarpoon5)
+
+" ------------------------------------------------------------------------------
+" Debugging (from lua/atlas/lazy/dap.lua)
+" ------------------------------------------------------------------------------
+nmap <leader>b <Action>(ToggleLineBreakpoint)
+nmap <leader>db <Action>(RunToCursor)
+nmap <leader>* <Action>(EvaluateExpression)
+xmap <leader>* <Action>(EvaluateExpression)
+nmap <leader>rd <Action>(Debug)
+
+nmap <F1> <Action>(Resume)
+nmap <F2> <Action>(StepInto)
+nmap <F3> <Action>(StepOver)
+nmap <F4> <Action>(StepOut)
+nmap <F5> <Action>(Debugger.PopFrame)
+nmap <F13> <Action>(Rerun)
+
+" ------------------------------------------------------------------------------
+" Testing & Running (from lua/atlas/lazy/neotest.lua & remap.lua <leader>R)
+" ------------------------------------------------------------------------------
+nmap <leader>tc <Action>(ContextRun)
+nmap <leader>tf <Action>(RunClass)
+nmap <leader>td <Action>(ContextDebug)
+nmap <leader>R <Action>(Run)
+nmap <leader>rR <Action>(ChooseRunConfiguration)
+
+" ------------------------------------------------------------------------------
+" Undotree, Git, Database, Terminal & Splits
+" (from undotree.lua, lazygit.lua, dadbod.lua, vimdow.lua)
+" ------------------------------------------------------------------------------
+nmap <leader>u <Action>(LocalHistory.ShowHistory)
+nmap <leader>lg <Action>(ActivateVersionControlToolWindow)
+nmap <leader>du <Action>(ActivateDatabaseToolWindow)
+nmap <leader>tt <Action>(ActivateTerminalToolWindow)
+
+" Window / split management (useful since <C-w> is bound to NextTab/Harpoon)
+nmap <leader>wj <Action>(NextSplitter)
+nmap <leader>wv <Action>(SplitVertically)
+nmap <leader>ws <Action>(SplitHorizontally)
+nmap <leader>wc <Action>(Unsplit)
+nmap <leader>wm <Action>(HideAllWindows)
