@@ -12,9 +12,28 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
-    spec = "atlas.lazy",
+    spec = {
+        { import = "atlas.lazy" },
+    },
+    defaults = {
+        lazy = false,
+    },
+    performance = {
+        cache = {
+            enabled = true,
+        },
+        reset_packpath = true,
+        rtp = {
+            reset = true,
+            disabled_plugins = {
+                "gzip",
+                "tarPlugin",
+                "tohtml",
+                "tutor",
+                "zipPlugin",
+            },
+        },
+    },
     change_detection = { notify = false },
-    { "catppuccin/nvim", name = "catppuccin", priority = 1000 }
-
 })
 vim.cmd.colorscheme "catppuccin-macchiato"

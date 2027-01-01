@@ -20,12 +20,19 @@ vim.opt.hlsearch = false
 vim.opt.incsearch = true
 
 vim.opt.termguicolors = true
+vim.opt.background = "dark"
 
 vim.opt.scrolloff = 8
 vim.opt.signcolumn = "yes"
 vim.opt.isfname:append("@-@")
 
-vim.opt.updatetime = 50
+-- Speed & responsiveness optimizations
+vim.opt.updatetime = 200
+vim.opt.timeoutlen = 300
+vim.opt.ttimeoutlen = 10
+vim.opt.synmaxcol = 300
+vim.opt.redrawtime = 1500
+vim.opt.lazyredraw = false
 
 vim.opt.colorcolumn = "100"
 

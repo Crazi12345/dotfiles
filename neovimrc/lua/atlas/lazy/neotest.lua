@@ -11,6 +11,10 @@ return {
             "Issafalcon/neotest-dotnet",
 
         },
+        keys = {
+            { "<leader>tc", function() require("neotest").run.run() end, desc = "Neotest: Run nearest" },
+            { "<leader>tf", function() require("neotest").run.run(vim.fn.expand("%")) end, desc = "Neotest: Run file" },
+        },
         config = function()
             local neotest = require("neotest")
             neotest.setup({
@@ -25,14 +29,6 @@ return {
                     }),
                 }
             })
-
-            vim.keymap.set("n", "<leader>tc", function()
-                neotest.run.run()
-            end)
-
-            vim.keymap.set("n", "<leader>tf", function()
-                neotest.run.run(vim.fn.expand("%"))
-            end)
         end,
     },
 }

@@ -2,5 +2,8 @@ return {
     {
         "nvim-lua/plenary.nvim",
     },
-    "eandrju/cellular-automaton.nvim",
+    {
+        "eandrju/cellular-automaton.nvim",
+        cmd = "CellularAutomaton",
+    },
 }

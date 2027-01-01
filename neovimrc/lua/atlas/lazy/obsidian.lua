@@ -1,7 +1,7 @@
 return {
     "obsidian-nvim/obsidian.nvim",
     version = "*",
-    ft = "*",
+    ft = "markdown",
 
     keys = {
       -- Existing mappings
