@@ -1,5 +1,5 @@
 return {
-    { "tpope/vim-dadbod", lazy = false }, -- Disable lazy loading for immediate access
+    { "tpope/vim-dadbod", cmd = { "DB", "DBUI", "DBUIToggle" }, ft = { "sql", "mysql", "plsql" } },
     {
         "kristijanhusak/vim-dadbod-ui",
         dependencies = {

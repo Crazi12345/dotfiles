@@ -1,5 +1,6 @@
 return {
     "neovim/nvim-lspconfig",
+    event = { "BufReadPre", "BufNewFile" },
     dependencies = {
         "williamboman/mason.nvim",
         "williamboman/mason-lspconfig.nvim",
@@ -34,13 +35,33 @@ return {
             },
         })
 
-        -- Use vim.lsp.config.capabilities for global capabilities
-        vim.lsp.handlers["textDocument/publishDiagnostics"] = vim.lsp.with(
-            vim.lsp.diagnostic.on_publish_diagnostics, {
-                -- You can add diagnostic specific options here if needed,
-                -- but generally, these are handled by vim.diagnostic.config
-            }
-        )
+        vim.lsp.config("jdtls", {
+            capabilities = capabilities,
+            cmd = function(dispatchers, config)
+                local data_dir = vim.fn.stdpath("cache") .. "/jdtls/workspace"
+                if config.root_dir then
+                    data_dir = data_dir .. "/" .. vim.fn.fnamemodify(config.root_dir, ":p:h:t")
+                end
+
+                local config_cmd = {
+                    "jdtls",
+                    "--java-executable",
+                    vim.fn.expand("~/.local/share/mise/installs/java/27.0.1+0/bin/java"),
+                    "-data",
+                    data_dir,
+                }
+
+                for a in string.gmatch((os.getenv("JDTLS_JVM_ARGS") or ""), "%S+") do
+                    table.insert(config_cmd, string.format("--jvm-arg=%s", a))
+                end
+
+                return vim.lsp.rpc.start(config_cmd, dispatchers, {
+                    cwd = config.cmd_cwd,
+                    env = config.cmd_env,
+                    detached = config.detached,
+                })
+            end,
+        })
 
         require("mason-lspconfig").setup({
             ensure_installed = {

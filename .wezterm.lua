@@ -43,13 +43,20 @@ config.font = wezterm.font_with_fallback({
 })
 config.font_size = 11
 config.color_scheme = "Catppuccin Mocha"
-config.window_background_opacity = 0.92
--- Optional on Windows 11: uncomment for frosted acrylic blur behind the opacity
--- if is_windows then config.win32_system_backdrop = "Acrylic" end
-
-config.window_decorations = "RESIZE"
 config.audible_bell = "Disabled"
-config.window_padding = { left = 8, right = 8, top = 6, bottom = 4 }
+
+if is_windows then
+  config.window_background_opacity = 0.92
+  -- Optional on Windows 11: uncomment for frosted acrylic blur behind the opacity
+  -- config.win32_system_backdrop = "Acrylic"
+  config.window_decorations = "RESIZE"
+  config.window_padding = { left = 8, right = 8, top = 6, bottom = 4 }
+else
+  config.enable_wayland = true
+  config.window_background_opacity = 0.9
+  config.window_decorations = "NONE"
+  config.window_padding = { left = 0, right = 0, top = 0, bottom = 0 }
+end
 
 -- ---------------------------------------------------------------------------
 -- Tmux-Sessionizer Equivalent (Native Fuzzy Project Workspace Switcher)

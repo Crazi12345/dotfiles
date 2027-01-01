@@ -1,9 +1,9 @@
 return {
   'stevearc/oil.nvim',
-  ---@module 'oil'
-  ---@type oil.SetupOpts
+  cmd = "Oil",
+  keys = {
+    { "<leader>pv", "<cmd>Oil<CR>", desc = "Open parent directory" },
+  },
   opts = {},
-  -- Optional dependencies
   dependencies = { { "nvim-tree/nvim-web-devicons", opts = {} } },
-  -- dependencies = { "nvim-tree/nvim-web-devicons" }, -- use if prefer nvim-web-devicons
 }

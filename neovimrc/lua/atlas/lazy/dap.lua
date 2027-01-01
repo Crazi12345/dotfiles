@@ -8,6 +8,17 @@ return {
       "nvim-neotest/nvim-nio",
       "williamboman/mason.nvim",
     },
+    keys = {
+      { "<space>b", desc = "DAP: Toggle breakpoint" },
+      { "<space>db", desc = "DAP: Run to cursor" },
+      { "<space>*", desc = "DAP: Eval under cursor" },
+      { "<F1>", desc = "DAP: Continue" },
+      { "<F2>", desc = "DAP: Step into" },
+      { "<F3>", desc = "DAP: Step over" },
+      { "<F4>", desc = "DAP: Step out" },
+      { "<F5>", desc = "DAP: Step back" },
+      { "<F13>", desc = "DAP: Restart" },
+    },
     config = function()
       local dap = require "dap"
       local ui = require "dapui"
